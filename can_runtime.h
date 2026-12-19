@@ -381,6 +381,7 @@ static void p4CanDrainExtra() {
     preheatRuntimeIngestPhysical(frame.bus, frame.can_id, frame.can_dlc, frame.data);
     const uint32_t fsdEpoch=canTxEpochSnapshot(), fsdMs=(uint32_t)millis();
     lightingObserve(frame.bus,frame.can_id,frame.can_dlc,frame.data,fsdEpoch,fsdMs);
+    sruObserve(frame.bus,frame.can_id,frame.can_dlc,frame.data,fsdEpoch,fsdMs);
     fsdSettingsObserve(frame.bus,frame.can_id,frame.can_dlc,frame.data,fsdEpoch,fsdMs);
     fsdSettingsExtra(frame,fsdEpoch,fsdMs);
     chinaRestoreEcho(frame.bus,frame.can_id,frame.can_dlc,frame.data,fsdEpoch,fsdMs);
@@ -729,6 +730,7 @@ static void canTaskTwai(void* arg) {
         mux1StockClaimed = r79ProcessStockFrame(f, timingMux, r79FrameNowMs);
       }
       if(!f.extd && !f.rtr) lightingObserve(p4CanBusB(),f.identifier,f.data_length_code,f.data,countryRxEpoch,stockRxMs);
+      if(!f.extd && !f.rtr) sruObserve(p4CanBusB(),f.identifier,f.data_length_code,f.data,countryRxEpoch,stockRxMs);
       if(!f.extd && !f.rtr) chinaRestoreEcho(p4CanBusB(),f.identifier,f.data_length_code,f.data,countryRxEpoch,stockRxMs);
       if(!f.extd && !f.rtr) fsdSettingsObserve(p4CanBusB(),f.identifier,f.data_length_code,f.data,countryRxEpoch,stockRxMs);
       // Keep the supervisor heartbeat alive even under sustained CAN B traffic.
@@ -873,6 +875,7 @@ static void canTaskTwai(void* arg) {
     p4PublishVehicleDiagnosticContext((uint32_t)millis());
     driverWindowLabServiceTick();
     preheatRuntimeTick();
+    sruTick();  // 无限距离召唤 10 Hz 心跳补发（仅当原厂 0x3DB 新鲜时）
     // R79 immediate/retry/periodic work always gets first access to the CAN-B
     // TX queue. TSL9 input assistance is intentionally lower priority.
     continuousApService(ContApRoute::ChassisB);

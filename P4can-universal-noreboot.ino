@@ -92,7 +92,7 @@
 
 // 上游 v3.35.3 基线 + P4can-No-Reboot 的 TLSSC 免重启（含被封车辆/TLSSC 恢复）
 #if P4CAN_BOARD_ETH_M
-#define FW_VERSION "v3.35.3-norestart2-eth"
+#define FW_VERSION "v3.35.3-eth2-sru"
 #else
 #define FW_VERSION "v3.35.3-norestart2"
 #endif
@@ -112,6 +112,7 @@
 #include "preheat_runtime.h"
 #include "lighting/lighting_runtime.h"
 #include "tlssc_norestart.h"
+#include "summon_range_unlock.h"   // 无限距离召唤：0x309 车坐标 -> 0x3DB 手机坐标
 // No-Reboot 侧独有、上游没有的两个模块：Wi-Fi 中继（AP+STA+NAPT）与独立抓包
 #include "p4_uplink.h"
 #include "feifan_capture.h"
